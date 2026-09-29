@@ -22,11 +22,13 @@ if brew help trust >/dev/null 2>&1; then
 fi
 brew install --quiet sketchybar borders displayplacer blueutil || true
 brew install --cask --quiet aerospace ghostty font-hack-nerd-font || true
+brew install --quiet starship || true
 
 say "Backing up existing config to $BACKUP"
 mkdir -p "$BACKUP"
 for f in "$HOME/.aerospace.toml" "$HOME/.wezterm.lua" \
-         "$HOME/.config/ghostty/config" "$HOME/.config/sketchybar/sketchybarrc"; do
+         "$HOME/.config/ghostty/config" "$HOME/.config/sketchybar/sketchybarrc" \
+         "$HOME/.config/starship.toml"; do
   [ -f "$f" ] && cp "$f" "$BACKUP/" 2>/dev/null || true
 done
 
@@ -35,6 +37,13 @@ mkdir -p "$HOME/.config/ghostty" "$HOME/.config/sketchybar/plugins-omarchy"
 sed "s|__HOME__|$HOME|g" "$REPO/config/aerospace.toml" > "$HOME/.aerospace.toml"
 cp "$REPO/config/wezterm.lua"              "$HOME/.wezterm.lua"
 cp "$REPO/config/ghostty/config"           "$HOME/.config/ghostty/config"
+# Starship's Jetpack preset. It only names ANSI colours, so it follows
+# whatever palette theme.py last wrote into the terminal's theme file.
+cp "$REPO/config/starship.toml"            "$HOME/.config/starship.toml"
+if [ -f "$HOME/.zshrc" ] || [ "$(basename "${SHELL:-}")" = "zsh" ]; then
+  grep -q 'starship init zsh' "$HOME/.zshrc" 2>/dev/null || \
+    printf '\neval "$(starship init zsh)"\n' >> "$HOME/.zshrc"
+fi
 cp "$REPO/config/sketchybar/sketchybarrc"  "$HOME/.config/sketchybar/sketchybarrc"
 chmod +x "$HOME/.config/sketchybar/sketchybarrc"
 for f in "$REPO"/config/sketchybar/plugins/*; do

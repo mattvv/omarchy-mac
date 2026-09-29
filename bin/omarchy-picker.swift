@@ -622,6 +622,21 @@ struct MenuRow {
         return label.lowercased().contains(n) || id.lowercased().contains(n)
             || aliases.lowercased().contains(n) || leading.lowercased().contains(n)
     }
+    /// Lower is better. Without it "lock" finds Date & Time first, through its
+    /// "clock" alias, because matches otherwise keep menu order.
+    func rank(_ q: String) -> Int {
+        let n = q.lowercased()
+        // Search-everything labels carry their path, "System › Lock".
+        let name = (label.components(separatedBy: "› ").last ?? label).lowercased()
+        if name == n { return 0 }
+        if name.hasPrefix(n) { return 1 }
+        if name.split(separator: " ").contains(where: { $0.hasPrefix(n) }) { return 2 }
+        if name.contains(n) { return 3 }
+        let words = aliases.lowercased().split(separator: " ")
+        if words.contains(where: { $0 == n }) { return 4 }
+        if words.contains(where: { $0.hasPrefix(n) }) { return 5 }
+        return 6
+    }
 }
 
 func parseMenuRows(_ text: String) -> [MenuRow] {
@@ -860,6 +875,16 @@ final class MenuView: NSView, NSTableViewDataSource, NSTableViewDelegate {
         searchingEverything = !q.isEmpty && !corpus.isEmpty
         let source = searchingEverything ? corpus : rows
         shown = source.filter { $0.matches(q) }
+        // Groups order by their best match so each section stays contiguous.
+        if !q.isEmpty && !isReferenceView {
+            var groupRank: [String: Int] = [:]
+            for row in shown { groupRank[row.group] = min(groupRank[row.group] ?? .max, row.rank(q)) }
+            shown = shown.enumerated().sorted {
+                let lhs = $0.element, rhs = $1.element
+                return (groupRank[lhs.group]!, lhs.rank(q), $0.offset)
+                    < (groupRank[rhs.group]!, rhs.rank(q), $1.offset)
+            }.map(\.element)
+        }
         lines = []
         var lastGroup = ""
         for row in shown {

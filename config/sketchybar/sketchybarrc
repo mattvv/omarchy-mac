@@ -14,6 +14,9 @@ ACCENT=${ACCENT:-0xff798186}
 MUTED=${MUTED:-0xff4b4e55}
 SEL=${SEL:-0xff343d41}
 DARKBG=${DARKBG:-0xff0c0e10}
+PILL_RADIUS=${PILL_RADIUS:-5}
+POPUP_RADIUS=${POPUP_RADIUS:-6}
+SLIDER_RADIUS=${SLIDER_RADIUS:-3}
 
 # Bar position and transparency, chosen from the menu and remembered here.
 # Sourced after theme.sh so it can override the colour's alpha byte.
@@ -50,7 +53,7 @@ sketchybar --default \
     icon.padding_right=4                 \
     label.padding_left=4                 \
     label.padding_right=6                \
-    background.corner_radius=5           \
+    background.corner_radius=$PILL_RADIUS \
     background.height=24
 
 # ── LEFT: omarchy.menu ────────────────────────────────────────────────────────
@@ -114,7 +117,7 @@ sketchybar --add item memory q \
         script="$PLUGIN_DIR/memory.sh" \
         click_script="$PLUGIN_DIR/mem_popup.sh" \
         popup.background.color=$DARKBG          \
-        popup.background.corner_radius=6        \
+        popup.background.corner_radius=$POPUP_RADIUS        \
         popup.background.border_width=1         \
         popup.background.border_color=$SEL      \
         popup.background.shadow.drawing=on      \
@@ -132,7 +135,7 @@ sketchybar --add item cpu q \
         script="$PLUGIN_DIR/cpu.sh" \
         click_script="$PLUGIN_DIR/cpu_popup.sh" \
         popup.background.color=$DARKBG          \
-        popup.background.corner_radius=6        \
+        popup.background.corner_radius=$POPUP_RADIUS        \
         popup.background.border_width=1         \
         popup.background.border_color=$SEL      \
         popup.background.shadow.drawing=on      \
@@ -164,7 +167,7 @@ sketchybar --add item clock right \
         script="$PLUGIN_DIR/clock.sh" \
         click_script="$PLUGIN_DIR/clock_popup.sh" \
         popup.background.color=$DARKBG          \
-        popup.background.corner_radius=6        \
+        popup.background.corner_radius=$POPUP_RADIUS        \
         popup.background.border_width=1         \
         popup.background.border_color=$SEL      \
         popup.background.shadow.drawing=on      \
@@ -184,7 +187,7 @@ sketchybar --add item battery right \
         script="$PLUGIN_DIR/battery.sh" \
         click_script="$PLUGIN_DIR/battery_popup.sh" \
         popup.background.color=$DARKBG          \
-        popup.background.corner_radius=6        \
+        popup.background.corner_radius=$POPUP_RADIUS        \
         popup.background.border_width=1         \
         popup.background.border_color=$SEL      \
         popup.background.shadow.drawing=on      \
@@ -202,7 +205,7 @@ sketchybar --add item volume right \
     --set volume script="$PLUGIN_DIR/volume.sh" \
         click_script="$PLUGIN_DIR/popup_close.sh; sketchybar --set volume popup.drawing=toggle" \
         popup.background.color=$DARKBG          \
-        popup.background.corner_radius=6        \
+        popup.background.corner_radius=$POPUP_RADIUS        \
         popup.background.border_width=1         \
         popup.background.border_color=$SEL      \
         popup.background.shadow.drawing=on      \
@@ -215,7 +218,7 @@ sketchybar --add slider volume.slider popup.volume 130 \
     --set volume.slider \
         slider.highlight_color=$ACCENT       \
         slider.background.height=6           \
-        slider.background.corner_radius=3    \
+        slider.background.corner_radius=$SLIDER_RADIUS    \
         slider.background.color=$SEL         \
         slider.knob="●"                      \
         slider.knob.drawing=on               \
@@ -232,7 +235,7 @@ sketchybar --add item wifi right \
         script="$PLUGIN_DIR/wifi.sh" \
         click_script="$PLUGIN_DIR/wifi_popup.sh" \
         popup.background.color=$DARKBG          \
-        popup.background.corner_radius=6        \
+        popup.background.corner_radius=$POPUP_RADIUS        \
         popup.background.border_width=1         \
         popup.background.border_color=$SEL      \
         popup.background.shadow.drawing=on      \
@@ -252,7 +255,7 @@ sketchybar --add item bluetooth right \
         script="$PLUGIN_DIR/bluetooth.sh" \
         click_script="$PLUGIN_DIR/bluetooth_popup.sh" \
         popup.background.color=$DARKBG          \
-        popup.background.corner_radius=6        \
+        popup.background.corner_radius=$POPUP_RADIUS        \
         popup.background.border_width=1         \
         popup.background.border_color=$SEL      \
         popup.background.shadow.drawing=on      \
@@ -277,7 +280,7 @@ sketchybar --add item display right \
         script="$PLUGIN_DIR/display.sh" \
         click_script="$PLUGIN_DIR/display_popup.sh" \
         popup.background.color=$DARKBG          \
-        popup.background.corner_radius=6        \
+        popup.background.corner_radius=$POPUP_RADIUS        \
         popup.background.border_width=1         \
         popup.background.border_color=$SEL      \
         popup.background.shadow.drawing=on      \
@@ -298,7 +301,7 @@ sketchybar --add slider display.bri popup.display 150 \
     --set display.bri \
         slider.highlight_color=$ACCENT    \
         slider.background.height=6        \
-        slider.background.corner_radius=3 \
+        slider.background.corner_radius=$SLIDER_RADIUS \
         slider.background.color=$SEL      \
         slider.knob="●"                   \
         slider.knob.drawing=on            \
@@ -311,7 +314,7 @@ sketchybar --add item ai right \
         script="$PLUGIN_DIR/ai.sh" \
         click_script="$PLUGIN_DIR/ai_popup.sh" \
         popup.background.color=$DARKBG          \
-        popup.background.corner_radius=6        \
+        popup.background.corner_radius=$POPUP_RADIUS        \
         popup.background.border_width=1         \
         popup.background.border_color=$SEL      \
         popup.background.shadow.drawing=on      \

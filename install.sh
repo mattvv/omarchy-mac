@@ -124,8 +124,7 @@ else
   (sketchybar >/dev/null 2>&1 &)
 fi
 pkill -x borders 2>/dev/null || true
-(borders active_color=gradient\(top_left=0xff798186,bottom_right=0xffcacccc\) \
-         inactive_color=0xff1e1e1e width=4.0 >/dev/null 2>&1 &)
+(borders >/dev/null 2>&1 &)
 # Freshly installed casks aren't in LaunchServices yet, so `open -a` (here and
 # in every aerospace.toml app binding) can't find them. Register them first.
 LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister

@@ -1,0 +1,154 @@
+# Rift, with the same keys as aerospace.toml. Alt is Omarchy's SUPER.
+# Template: bin/render_config.py fills the #@...@ lines from
+# ~/.config/omarchy-mac/machine.env. Back to AeroSpace: wm-switch aerospace
+[settings]
+default_disable = false
+animate = true
+animation_duration = 0.18
+persist_state_between_restarts = true
+auto_download_updates = false
+auto_install_updates = false
+auto_restart_after_updates = false
+focus_follows_mouse = false
+mouse_follows_focus = false
+mouse_hides_on_focus = false
+auto_switch_workspace_on_activation = true
+hot_reload = true
+run_on_start = [
+  "/opt/homebrew/bin/rift-cli subscribe cli --event workspace_changed --command /bin/sh --args -c --args '/opt/homebrew/bin/sketchybar --trigger aerospace_workspace_change'",
+  "/opt/homebrew/bin/rift-cli subscribe cli --event windows_changed --command /bin/sh --args -c --args '/opt/homebrew/bin/sketchybar --trigger aerospace_workspace_change'",
+  "/opt/homebrew/bin/rift-cli subscribe cli --event layout_changed --command /bin/sh --args -c --args '/opt/homebrew/bin/sketchybar --trigger layout_change'",
+]
+
+[settings.layout]
+mode = "bsp"
+
+[settings.layout.bsp]
+split_by_aspect_ratio = true   # Hyprland dwindle
+
+[settings.layout.master_stack]
+master_ratio = 0.6
+new_window_placement = "stack"
+
+[settings.layout.scrolling]
+column_width_ratio = 0.7
+preserve_window_sizes = false
+expand_single_column = true
+focus_navigation_style = "niri"
+
+#@builtin-scrolling@
+
+[settings.layout.stack]
+stack_offset = 0.0
+
+# Externals need room for the 38pt bar; the notched display is overridden below.
+[settings.layout.gaps.outer]
+top = 62
+left = 12
+bottom = 12
+right = 12
+
+[settings.layout.gaps.inner]
+horizontal = 12
+vertical = 12
+
+#@builtin-gaps@
+
+[virtual_workspaces]
+mode = "global"
+default_workspace_count = 10
+preserve_focus_per_workspace = true
+workspace_names = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]
+#@workspace-rules@
+app_rules = [
+  { app_id = "dev.omarchy-mac.picker", manage = false },
+  { app_id = "com.apple.systempreferences", floating = true },
+  { app_id = "com.elgato.WaveLink3", floating = true },
+]
+
+[keys]
+"Alt + Left" = { move_focus = "left" }
+"Alt + Shift + Left" = { move_node = "left" }
+"Alt + Right" = { move_focus = "right" }
+"Alt + Shift + Right" = { move_node = "right" }
+"Alt + Up" = { move_focus = "up" }
+"Alt + Shift + Up" = { move_node = "up" }
+"Alt + Down" = { move_focus = "down" }
+"Alt + Shift + Down" = { move_node = "down" }
+"Alt + W" = "close_window"
+"Alt + F" = "toggle_fullscreen"
+"Alt + T" = "toggle_window_floating"
+"Alt + J" = "toggle_orientation"
+"Alt + M" = "promote_to_master"
+"Alt + L" = { exec = ["/bin/bash", "-c", "__HOME__/.config/sketchybar/plugins-omarchy/layout_toggle.sh"] }
+"Alt + 1" = { switch_to_workspace = 0 }
+"Alt + Shift + 1" = { move_window_to_workspace = { workspace = 0, follow = true } }
+"Alt + Ctrl + Shift + 1" = { move_window_to_workspace = { workspace = 0, follow = false } }
+"Alt + 2" = { switch_to_workspace = 1 }
+"Alt + Shift + 2" = { move_window_to_workspace = { workspace = 1, follow = true } }
+"Alt + Ctrl + Shift + 2" = { move_window_to_workspace = { workspace = 1, follow = false } }
+"Alt + 3" = { switch_to_workspace = 2 }
+"Alt + Shift + 3" = { move_window_to_workspace = { workspace = 2, follow = true } }
+"Alt + Ctrl + Shift + 3" = { move_window_to_workspace = { workspace = 2, follow = false } }
+"Alt + 4" = { switch_to_workspace = 3 }
+"Alt + Shift + 4" = { move_window_to_workspace = { workspace = 3, follow = true } }
+"Alt + Ctrl + Shift + 4" = { move_window_to_workspace = { workspace = 3, follow = false } }
+"Alt + 5" = { switch_to_workspace = 4 }
+"Alt + Shift + 5" = { move_window_to_workspace = { workspace = 4, follow = true } }
+"Alt + Ctrl + Shift + 5" = { move_window_to_workspace = { workspace = 4, follow = false } }
+"Alt + 6" = { switch_to_workspace = 5 }
+"Alt + Shift + 6" = { move_window_to_workspace = { workspace = 5, follow = true } }
+"Alt + Ctrl + Shift + 6" = { move_window_to_workspace = { workspace = 5, follow = false } }
+"Alt + 7" = { switch_to_workspace = 6 }
+"Alt + Shift + 7" = { move_window_to_workspace = { workspace = 6, follow = true } }
+"Alt + Ctrl + Shift + 7" = { move_window_to_workspace = { workspace = 6, follow = false } }
+"Alt + 8" = { switch_to_workspace = 7 }
+"Alt + Shift + 8" = { move_window_to_workspace = { workspace = 7, follow = true } }
+"Alt + Ctrl + Shift + 8" = { move_window_to_workspace = { workspace = 7, follow = false } }
+"Alt + 9" = { switch_to_workspace = 8 }
+"Alt + Shift + 9" = { move_window_to_workspace = { workspace = 8, follow = true } }
+"Alt + Ctrl + Shift + 9" = { move_window_to_workspace = { workspace = 8, follow = false } }
+"Alt + 0" = { switch_to_workspace = 9 }
+"Alt + Shift + 0" = { move_window_to_workspace = { workspace = 9, follow = true } }
+"Alt + Ctrl + Shift + 0" = { move_window_to_workspace = { workspace = 9, follow = false } }
+"Alt + Tab" = "next_workspace"
+"Alt + Shift + Tab" = "prev_workspace"
+"Alt + Ctrl + Tab" = "switch_to_last_workspace"
+"Alt + Shift + Enter" = { exec = ["/usr/bin/open", "-a", "Brave Browser"] }
+"Alt + Shift + B" = { exec = ["/usr/bin/open", "-a", "Brave Browser"] }
+"Alt + Shift + N" = { exec = ["/usr/bin/open", "-a", "Zed"] }
+"Alt + Shift + M" = { exec = ["/usr/bin/open", "-a", "Spotify"] }
+"Alt + Shift + F" = { exec = ["/usr/bin/open", "-a", "Finder"] }
+"Alt + Shift + Slash" = { exec = ["/usr/bin/open", "-a", "1Password"] }
+"Alt + Space" = { exec = ["/usr/bin/open", "-a", "Raycast"] }
+"Meta + Space" = { exec = ["/bin/bash", "-c", "__HOME__/.local/bin/menu.sh"] }
+"Alt + O" = { exec = ["/bin/bash", "-c", "__HOME__/.local/bin/menu.sh"] }
+"Alt + K" = { exec = ["/bin/bash", "-c", "__HOME__/.local/bin/keybindings_menu.sh"] }
+"Alt + Shift + Space" = { exec = ["/bin/bash", "-c", "/opt/homebrew/bin/sketchybar --bar hidden=toggle"] }
+"Alt + Slash" = { exec = ["/bin/bash", "-c", "/usr/bin/python3 __HOME__/.config/sketchybar/plugins-omarchy/display.py up"] }
+"Alt + Ctrl + Slash" = { exec = ["/bin/bash", "-c", "/usr/bin/python3 __HOME__/.config/sketchybar/plugins-omarchy/display.py down"] }
+"Alt + Ctrl + Shift + Space" = { exec = ["/bin/bash", "-c", "__HOME__/.local/bin/theme_menu.sh"] }
+"Alt + Ctrl + Space" = { exec = ["/bin/bash", "-c", "__HOME__/.local/bin/bg_menu.sh"] }
+"Alt + R" = { binding_mode = "resize" }
+"Alt + Shift + Semicolon" = { binding_mode = "service" }
+"Meta + H" = { exec = ["/usr/bin/true"] }
+"Meta + Alt + H" = { exec = ["/usr/bin/true"] }
+
+[binding_modes.resize]
+"H" = { resize_window_shrink = "horizontal" }
+"L" = { resize_window_grow = "horizontal" }
+"J" = { resize_window_grow = "vertical" }
+"K" = { resize_window_shrink = "vertical" }
+"Minus" = { resize_window_shrink = "smart" }
+"Equal" = { resize_window_grow = "smart" }
+"Escape" = { binding_mode = "default" }
+"Enter" = { binding_mode = "default" }
+
+[binding_modes.service]
+"Escape" = ["reload_config", { binding_mode = "default" }]
+"R" = ["balance", { binding_mode = "default" }]
+"F" = ["toggle_window_floating", { binding_mode = "default" }]
+"Left" = [{ join_window = "left" }, { binding_mode = "default" }]
+"Right" = [{ join_window = "right" }, { binding_mode = "default" }]
+"Up" = [{ join_window = "up" }, { binding_mode = "default" }]
+"Down" = [{ join_window = "down" }, { binding_mode = "default" }]

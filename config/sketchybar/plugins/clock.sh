@@ -5,5 +5,5 @@ if [ "$SENDER" = "mouse.exited.global" ] || [ "$SENDER" = "mouse.exited" ]; then
   sketchybar --set "$NAME" popup.drawing=off
   exit 0
 fi
-# Omarchy shell.json clock format: "dddd HH:mm"
-sketchybar --set "$NAME" label="$(date '+%A %H:%M')"
+# Omarchy shell.json clock format, 12-hour: "dddd h:mm A"
+sketchybar --set "$NAME" label="$(date '+%A %-I:%M %p')"

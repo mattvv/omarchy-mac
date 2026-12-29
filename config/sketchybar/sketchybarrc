@@ -14,6 +14,9 @@ ACCENT=${ACCENT:-0xff798186}
 MUTED=${MUTED:-0xff4b4e55}
 SEL=${SEL:-0xff343d41}
 DARKBG=${DARKBG:-0xff0c0e10}
+PILL_RADIUS=${PILL_RADIUS:-5}
+POPUP_RADIUS=${POPUP_RADIUS:-6}
+SLIDER_RADIUS=${SLIDER_RADIUS:-3}
 
 # Bar position and transparency, chosen from the menu and remembered here.
 # Sourced after theme.sh so it can override the colour's alpha byte.
@@ -50,7 +53,7 @@ sketchybar --default \
     icon.padding_right=4                 \
     label.padding_left=4                 \
     label.padding_right=6                \
-    background.corner_radius=5           \
+    background.corner_radius=$PILL_RADIUS \
     background.height=24
 
 # ── LEFT: omarchy.menu ────────────────────────────────────────────────────────
@@ -84,7 +87,7 @@ for sid in $(seq 1 10); do
             label.padding_right=8                      \
             padding_left=2                             \
             padding_right=2                            \
-            click_script="aerospace workspace $sid"
+            click_script="$PLUGIN_DIR/workspace_click.sh $sid"
 done
 
 sketchybar --add item spaces_watcher left \
@@ -114,7 +117,7 @@ sketchybar --add item memory q \
         script="$PLUGIN_DIR/memory.sh" \
         click_script="$PLUGIN_DIR/mem_popup.sh" \
         popup.background.color=$DARKBG          \
-        popup.background.corner_radius=6        \
+        popup.background.corner_radius=$POPUP_RADIUS        \
         popup.background.border_width=1         \
         popup.background.border_color=$SEL      \
         popup.background.shadow.drawing=on      \
@@ -132,7 +135,7 @@ sketchybar --add item cpu q \
         script="$PLUGIN_DIR/cpu.sh" \
         click_script="$PLUGIN_DIR/cpu_popup.sh" \
         popup.background.color=$DARKBG          \
-        popup.background.corner_radius=6        \
+        popup.background.corner_radius=$POPUP_RADIUS        \
         popup.background.border_width=1         \
         popup.background.border_color=$SEL      \
         popup.background.shadow.drawing=on      \
@@ -164,7 +167,7 @@ sketchybar --add item clock right \
         script="$PLUGIN_DIR/clock.sh" \
         click_script="$PLUGIN_DIR/clock_popup.sh" \
         popup.background.color=$DARKBG          \
-        popup.background.corner_radius=6        \
+        popup.background.corner_radius=$POPUP_RADIUS        \
         popup.background.border_width=1         \
         popup.background.border_color=$SEL      \
         popup.background.shadow.drawing=on      \
@@ -184,7 +187,7 @@ sketchybar --add item battery right \
         script="$PLUGIN_DIR/battery.sh" \
         click_script="$PLUGIN_DIR/battery_popup.sh" \
         popup.background.color=$DARKBG          \
-        popup.background.corner_radius=6        \
+        popup.background.corner_radius=$POPUP_RADIUS        \
         popup.background.border_width=1         \
         popup.background.border_color=$SEL      \
         popup.background.shadow.drawing=on      \
@@ -197,12 +200,30 @@ sketchybar --add item battery.source popup.battery --set battery.source label="�
 sketchybar --add item battery.time   popup.battery --set battery.time   label="—" label.color=$MUTED
 
 
+# Lid: red while closing the lid will not sleep the Mac (plugged in only, see lid.sh)
+sketchybar --add item lid right \
+    --set lid icon="󰌢" label.drawing=off drawing=off updates=on update_freq=10 \
+        script="$PLUGIN_DIR/lid.sh" \
+        click_script="$PLUGIN_DIR/lid.sh click" \
+        popup.background.color=$DARKBG          \
+        popup.background.corner_radius=$POPUP_RADIUS        \
+        popup.background.border_width=1         \
+        popup.background.border_color=$SEL      \
+        popup.background.shadow.drawing=on      \
+        popup.align=right                       \
+        popup.y_offset=4                        \
+        popup.height=26                         \
+    --subscribe lid power_source_change system_woke mouse.exited.global
+sketchybar --add item lid.state popup.lid --set lid.state label="—" label.color=$FG    label.width=320
+sketchybar --add item lid.want  popup.lid --set lid.want  label="—" label.color=$MUTED label.width=320
+sketchybar --add item lid.who   popup.lid --set lid.who   label="—" label.color=$MUTED label.width=320 drawing=off
+
 # omarchy.audio -> volume
 sketchybar --add item volume right \
     --set volume script="$PLUGIN_DIR/volume.sh" \
-        click_script="$PLUGIN_DIR/popup_close.sh; sketchybar --set volume popup.drawing=toggle" \
+        click_script="$PLUGIN_DIR/audio_popup.sh" \
         popup.background.color=$DARKBG          \
-        popup.background.corner_radius=6        \
+        popup.background.corner_radius=$POPUP_RADIUS        \
         popup.background.border_width=1         \
         popup.background.border_color=$SEL      \
         popup.background.shadow.drawing=on      \
@@ -215,7 +236,7 @@ sketchybar --add slider volume.slider popup.volume 130 \
     --set volume.slider \
         slider.highlight_color=$ACCENT       \
         slider.background.height=6           \
-        slider.background.corner_radius=3    \
+        slider.background.corner_radius=$SLIDER_RADIUS    \
         slider.background.color=$SEL         \
         slider.knob="●"                      \
         slider.knob.drawing=on               \
@@ -226,13 +247,35 @@ sketchybar --add item volume.mute popup.volume \
     --set volume.mute label="Toggle mute" label.color=$FG \
         click_script="$PLUGIN_DIR/volume_mute.sh"
 
+# Device picker: rows are filled from SwitchAudioSource when the popup opens.
+for kind in output input; do
+  sketchybar --add item volume.$kind.header popup.volume \
+      --set volume.$kind.header label="$( [ $kind = output ] && echo Output || echo Input )" \
+          label.color=$MUTED label.font="$FONT:Bold:12.0"
+  for slot in 1 2 3 4 5 6; do
+    sketchybar --add item volume.$kind.$slot popup.volume \
+        --set volume.$kind.$slot label="" drawing=off \
+            click_script="$PLUGIN_DIR/audio_select.sh"
+  done
+done
+sketchybar --add item volume.pin popup.volume \
+    --set volume.pin label="Pin input" label.color=$ACCENT \
+        click_script="$PLUGIN_DIR/audio_pin_toggle.sh"
+
+# Keeps the default input on the pinned mic, since macOS hands it to
+# Bluetooth headphones on reconnect and that drops them into mono headset mode.
+sketchybar --add item audio_pin right \
+    --set audio_pin drawing=off updates=on update_freq=5 \
+        script="$PLUGIN_DIR/audio_pin.sh" \
+    --subscribe audio_pin system_woke
+
 # omarchy.network -> wifi (click toggles)
 sketchybar --add item wifi right \
     --set wifi label.drawing=off update_freq=20 \
         script="$PLUGIN_DIR/wifi.sh" \
         click_script="$PLUGIN_DIR/wifi_popup.sh" \
         popup.background.color=$DARKBG          \
-        popup.background.corner_radius=6        \
+        popup.background.corner_radius=$POPUP_RADIUS        \
         popup.background.border_width=1         \
         popup.background.border_color=$SEL      \
         popup.background.shadow.drawing=on      \
@@ -246,13 +289,34 @@ sketchybar --add item wifi.ip     popup.wifi --set wifi.ip     label="—" label
 sketchybar --add item wifi.toggle popup.wifi --set wifi.toggle label="Toggle Wi-Fi" label.color=$ACCENT \
         click_script="$PLUGIN_DIR/wifi_click.sh; sketchybar --set wifi popup.drawing=off"
 
+# UniFi Endpoint -> identity Wi-Fi / VPN state (unifi.sh hides it if not installed)
+sketchybar --add item unifi right \
+    --set unifi drawing=off updates=on label.drawing=off update_freq=15 \
+        script="$PLUGIN_DIR/unifi.sh" \
+        click_script="$PLUGIN_DIR/unifi_click.sh" \
+        popup.background.color=$DARKBG          \
+        popup.background.corner_radius=$POPUP_RADIUS        \
+        popup.background.border_width=1         \
+        popup.background.border_color=$SEL      \
+        popup.background.shadow.drawing=on      \
+        popup.align=right                       \
+        popup.y_offset=4                        \
+        popup.height=26                         \
+    --subscribe unifi wifi_change system_woke mouse.entered mouse.exited.global
+
+# Labels change after creation and popups do not re-measure, hence the fixed width.
+sketchybar --add item unifi.wifi popup.unifi --set unifi.wifi label="—" label.color=$FG    label.width=230
+sketchybar --add item unifi.vpn  popup.unifi --set unifi.vpn  label="—" label.color=$MUTED label.width=230
+sketchybar --add item unifi.open popup.unifi --set unifi.open label="Open UniFi Endpoint" label.color=$ACCENT label.width=230 \
+        click_script="open -a 'UniFi Endpoint'; sketchybar --set unifi popup.drawing=off"
+
 # omarchy.bluetooth
 sketchybar --add item bluetooth right \
     --set bluetooth label.drawing=off update_freq=30 \
         script="$PLUGIN_DIR/bluetooth.sh" \
         click_script="$PLUGIN_DIR/bluetooth_popup.sh" \
         popup.background.color=$DARKBG          \
-        popup.background.corner_radius=6        \
+        popup.background.corner_radius=$POPUP_RADIUS        \
         popup.background.border_width=1         \
         popup.background.border_color=$SEL      \
         popup.background.shadow.drawing=on      \
@@ -277,7 +341,7 @@ sketchybar --add item display right \
         script="$PLUGIN_DIR/display.sh" \
         click_script="$PLUGIN_DIR/display_popup.sh" \
         popup.background.color=$DARKBG          \
-        popup.background.corner_radius=6        \
+        popup.background.corner_radius=$POPUP_RADIUS        \
         popup.background.border_width=1         \
         popup.background.border_color=$SEL      \
         popup.background.shadow.drawing=on      \
@@ -298,7 +362,7 @@ sketchybar --add slider display.bri popup.display 150 \
     --set display.bri \
         slider.highlight_color=$ACCENT    \
         slider.background.height=6        \
-        slider.background.corner_radius=3 \
+        slider.background.corner_radius=$SLIDER_RADIUS \
         slider.background.color=$SEL      \
         slider.knob="●"                   \
         slider.knob.drawing=on            \
@@ -311,7 +375,7 @@ sketchybar --add item ai right \
         script="$PLUGIN_DIR/ai.sh" \
         click_script="$PLUGIN_DIR/ai_popup.sh" \
         popup.background.color=$DARKBG          \
-        popup.background.corner_radius=6        \
+        popup.background.corner_radius=$POPUP_RADIUS        \
         popup.background.border_width=1         \
         popup.background.border_color=$SEL      \
         popup.background.shadow.drawing=on      \
@@ -344,3 +408,6 @@ sketchybar --set "/^ai\\.r.*/" label.padding_left=12 label.padding_right=18 labe
 sketchybar --set display.bri label.width=0 2>/dev/null
 
 sketchybar --update
+
+# Optional add-on: only drawn when something has installed it here.
+[ -f "$HOME/.config/sketchybar/review-queue/item.sh" ] && source "$HOME/.config/sketchybar/review-queue/item.sh"

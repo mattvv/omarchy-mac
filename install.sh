@@ -13,21 +13,68 @@ command -v brew >/dev/null || { echo "Homebrew required: https://brew.sh"; exit 
 say "Installing dependencies"
 brew tap FelixKratz/formulae >/dev/null 2>&1 || true
 brew tap nikitabobko/tap     >/dev/null 2>&1 || true
+# Newer Homebrew refuses to load formulae from a tap until it is trusted, and
+# the `|| true` below would swallow that -- sketchybar, borders and aerospace
+# would silently not install. Older Homebrew has no `trust`; skip it there.
+if brew help trust >/dev/null 2>&1; then
+  brew trust felixkratz/formulae >/dev/null
+  brew trust nikitabobko/tap     >/dev/null
+  brew tap acsandmann/tap        >/dev/null 2>&1 || true
+  brew trust --formula acsandmann/tap/rift acsandmann/tap/riftborders >/dev/null
+else
+  brew tap acsandmann/tap        >/dev/null 2>&1 || true
+fi
 brew install --quiet sketchybar borders displayplacer blueutil || true
 brew install --cask --quiet aerospace ghostty font-hack-nerd-font || true
+brew install --quiet starship switchaudio-osx || true
+# Rift is the window manager; AeroSpace stays installed as the login default and fallback.
+brew install --quiet acsandmann/tap/rift acsandmann/tap/riftborders || true
 
 say "Backing up existing config to $BACKUP"
 mkdir -p "$BACKUP"
 for f in "$HOME/.aerospace.toml" "$HOME/.wezterm.lua" \
-         "$HOME/.config/ghostty/config" "$HOME/.config/sketchybar/sketchybarrc"; do
-  [ -f "$f" ] && cp "$f" "$BACKUP/" 2>/dev/null || true
+         "$HOME/.config/ghostty/config" "$HOME/.config/sketchybar/sketchybarrc" \
+         "$HOME/.config/starship.toml" "$HOME/.config/rift/config.toml"; do
+  [ -f "$f" ] && cp "$f" "$BACKUP/$(basename "$(dirname "$f")")-$(basename "$f")" 2>/dev/null || true
 done
+for d in "$HOME/.config/sketchybar/plugins-omarchy" "$HOME/.local/share/omarchy-mac/menu.jsonc"; do
+  [ -e "$d" ] && cp -R "$d" "$BACKUP/" 2>/dev/null || true
+done
+mkdir -p "$BACKUP/bin"
+for f in "$REPO"/bin/*; do
+  [ -f "$HOME/.local/bin/$(basename "$f")" ] && cp "$HOME/.local/bin/$(basename "$f")" "$BACKUP/bin/" || true
+done
+
+# Terminal and prompt configs are things people make their own. Replace one only if it is a
+# version this repo shipped; otherwise leave it and put ours beside it.
+place() {  # repo-path destination
+  if [ -f "$2" ] && python3 "$REPO/script/local_changes.py" is "$1"; then
+    cp "$REPO/$1" "$2.omarchy-new"
+    echo "  kept your customised $2 (ours: $2.omarchy-new)"
+  else
+    cp "$REPO/$1" "$2"
+  fi
+}
 
 say "Installing config (substituting \$HOME)"
 mkdir -p "$HOME/.config/ghostty" "$HOME/.config/sketchybar/plugins-omarchy"
-sed "s|__HOME__|$HOME|g" "$REPO/config/aerospace.toml" > "$HOME/.aerospace.toml"
-cp "$REPO/config/wezterm.lua"              "$HOME/.wezterm.lua"
-cp "$REPO/config/ghostty/config"           "$HOME/.config/ghostty/config"
+mkdir -p "$HOME/.config/rift" "$HOME/.local/state/omarchy-mac"
+python3 "$REPO/bin/render_config.py" detect
+# Render to a temp file first: Rift watches its config and would read a half-written one.
+for wm in "aerospace config/aerospace.toml $HOME/.aerospace.toml" \
+          "rift config/rift/config.toml $HOME/.config/rift/config.toml"; do
+  read -r kind src dst <<< "$wm"
+  python3 "$REPO/bin/render_config.py" "$kind" "$REPO/$src" > "$dst.tmp" && mv "$dst.tmp" "$dst"
+done
+place config/wezterm.lua    "$HOME/.wezterm.lua"
+place config/ghostty/config "$HOME/.config/ghostty/config"
+# Starship's Jetpack preset. It only names ANSI colours, so it follows
+# whatever palette theme.py last wrote into the terminal's theme file.
+place config/starship.toml "$HOME/.config/starship.toml"
+if [ -f "$HOME/.zshrc" ] || [ "$(basename "${SHELL:-}")" = "zsh" ]; then
+  grep -q 'starship init zsh' "$HOME/.zshrc" 2>/dev/null || \
+    printf '\neval "$(starship init zsh)"\n' >> "$HOME/.zshrc"
+fi
 cp "$REPO/config/sketchybar/sketchybarrc"  "$HOME/.config/sketchybar/sketchybarrc"
 chmod +x "$HOME/.config/sketchybar/sketchybarrc"
 for f in "$REPO"/config/sketchybar/plugins/*; do
@@ -37,8 +84,14 @@ chmod +x "$HOME"/.config/sketchybar/plugins-omarchy/*
 
 say "Installing theme switcher"
 mkdir -p "$HOME/.local/bin" "$HOME/.local/share/omarchy-mac"
-cp "$REPO/bin/theme.py" "$REPO/bin/theme_menu.sh" "$REPO/bin/bg_menu.sh" "$HOME/.local/bin/"
-chmod +x "$HOME/.local/bin/theme.py" "$HOME/.local/bin/theme_menu.sh" "$HOME/.local/bin/bg_menu.sh"
+# Everything in bin/, not just the theme scripts: menu.sh, keybindings_menu.sh
+# and theme.py import or exec their siblings (menu.py, zed.py, fonts.py, ...)
+# from ~/.local/bin.
+for f in "$REPO"/bin/*.sh "$REPO"/bin/*.py "$REPO/bin/wm-switch"; do
+  cp "$f" "$HOME/.local/bin/"
+  chmod +x "$HOME/.local/bin/$(basename "$f")"
+done
+cp "$REPO/config/menu.jsonc" "$HOME/.local/share/omarchy-mac/menu.jsonc"
 rm -rf "$HOME/.local/share/omarchy-mac/themes"
 cp -R "$REPO/themes" "$HOME/.local/share/omarchy-mac/themes"
 
@@ -78,15 +131,25 @@ fi
 # Where this was installed from, so the Update menu can come back to it.
 printf '%s\n' "$REPO" > "$HOME/.local/share/omarchy-mac/repo"
 
+# Upgrades keep the theme you are wearing.
+THEME="${OMARCHY_THEME:-$(cat "$HOME/.local/state/omarchy-mac/current-theme" 2>/dev/null || echo solitude)}"
+
 say "Generating Raycast script commands"
 python3 "$HOME/.local/bin/theme.py" raycast >/dev/null
 
-python3 "$HOME/.local/bin/theme.py" set "${OMARCHY_THEME:-solitude}" >/dev/null 2>&1 || true
+python3 "$HOME/.local/bin/theme.py" set "$THEME" >/dev/null 2>&1 || true
 
 say "Backgrounds"
 # `theme.py set` above only pulled the first background inline. Fetch the whole
 # set now so the background picker has something to show on its first open.
-python3 "$HOME/.local/bin/theme.py" fetch "${OMARCHY_THEME:-solitude}" 2>/dev/null || true
+python3 "$HOME/.local/bin/theme.py" fetch "$THEME" 2>/dev/null || true
+
+# Square window corners, as Omarchy draws them. macOS 26.5+; apps pick it up when reopened.
+if ! defaults read -g NSConvolutionOverride1 >/dev/null 2>&1 &&
+   [ "$(printf '26.5\n%s\n' "$(sw_vers -productVersion)" | sort -V | head -1)" = 26.5 ]; then
+  say "Turning on square window corners"
+  defaults write -g NSConvolutionOverride1 -float 1
+fi
 
 say "Freeing Cmd+Space from Spotlight (for Raycast)"
 defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 64 '
@@ -110,10 +173,24 @@ if pgrep -x sketchybar >/dev/null 2>&1; then
 else
   (sketchybar >/dev/null 2>&1 &)
 fi
-pkill -x borders 2>/dev/null || true
-(borders active_color=gradient\(top_left=0xff798186,bottom_right=0xffcacccc\) \
-         inactive_color=0xff1e1e1e width=4.0 >/dev/null 2>&1 &)
-open -a AeroSpace 2>/dev/null || true
+if pgrep -ax rift >/dev/null 2>&1; then
+  "$HOME/.local/bin/wm-switch" borders
+else
+  pkill -x borders 2>/dev/null || true
+  (borders >/dev/null 2>&1 &)
+fi
+# Freshly installed casks aren't in LaunchServices yet, so `open -a` (here and
+# in every aerospace.toml app binding) can't find them. Register them first.
+LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
+for app in /Applications/{AeroSpace,Ghostty,Raycast,Zed,Spotify}.app; do
+  [ -d "$app" ] && "$LSREGISTER" -f "$app" 2>/dev/null || true
+done
+# Two window managers at once fight over every window.
+if pgrep -ax rift >/dev/null 2>&1; then :
+else
+  open /Applications/AeroSpace.app 2>/dev/null || true
+  sleep 1; aerospace reload-config </dev/null >/dev/null 2>&1 || true
+fi
 
 cat <<'DONE'
 
@@ -122,6 +199,8 @@ Installed. A few things still need YOUR hands (macOS will not let a script do th
   1. System Settings -> Privacy & Security -> Accessibility
        enable AeroSpace   (window management)
        enable Ghostty     (its global Alt+Return hotkey)
+     Then start Rift, and enable it when macOS asks:
+       ~/.local/bin/wm-switch rift          (back again: wm-switch aerospace)
   2. Raycast -> Settings -> General -> Raycast Hotkey -> press Cmd+Space
   3. Raycast -> Settings -> Extensions -> + -> Add Script Directory ->
        ~/.local/share/omarchy-mac/raycast
@@ -132,6 +211,5 @@ Installed. A few things still need YOUR hands (macOS will not let a script do th
 
 Your previous config was backed up. See the path printed above.
 
-Want Omarchy's real scrolling layout (stock AeroSpace has no such layout)?
-  ./bin/install-aerospace-fork.sh      # or re-run: ./install.sh --scrolling
+Check the result any time with: ./script/verify.sh
 DONE

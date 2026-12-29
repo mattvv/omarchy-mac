@@ -16,6 +16,16 @@ the same menu, the same twenty-two themes repainting everything at once.
 ![themes](https://img.shields.io/badge/themes-22-798186)
 ![deps](https://img.shields.io/badge/runtime%20deps-none-4b4e55)
 
+
+## Upgrading from an older version
+
+Open Claude Code in your checkout and say *"pull the latest main, then upgrade this Mac using
+the upgrade-omarchy-mac skill"*. It finds your own edits first, keeps your theme, installs, and
+checks the result. By hand: `git pull && ./install.sh && ./script/verify.sh`.
+
+Windows are managed by [Rift](https://github.com/acsandmann/rift), with AeroSpace as the login
+default and fallback: `wm-switch rift` / `wm-switch aerospace`.
+
 ## A look at it
 
 **⌘Space — the menu.** Omarchy keeps system actions in `omarchy-menu`, not in its launcher.

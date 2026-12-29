@@ -34,7 +34,9 @@ case "${1:-status}" in
   config)
     r=$(repo); name="${2:-}"
     case "$name" in
-      aerospace)  sed "s|__HOME__|$HOME|g" "$r/config/aerospace.toml" > "$HOME/.aerospace.toml"
+      rift)       python3 "$r/bin/render_config.py" rift "$r/config/rift/config.toml" > "$HOME/.config/rift/config.toml.tmp" &&
+                    mv "$HOME/.config/rift/config.toml.tmp" "$HOME/.config/rift/config.toml" ;;
+      aerospace)  python3 "$r/bin/render_config.py" aerospace "$r/config/aerospace.toml" > "$HOME/.aerospace.toml"
                   aerospace reload-config </dev/null >/dev/null 2>&1 ;;
       ghostty)    cp "$r/config/ghostty/config" "$HOME/.config/ghostty/config" ;;
       wezterm)    cp "$r/config/wezterm.lua" "$HOME/.wezterm.lua" ;;
@@ -45,7 +47,7 @@ case "${1:-status}" in
                   chmod +x "$HOME"/.config/sketchybar/plugins-omarchy/*
                   sketchybar --reload >/dev/null 2>&1 ;;
       menu)       cp "$r/config/menu.jsonc" "$HOME/.local/share/omarchy-mac/menu.jsonc" ;;
-      *) echo "usage: update.sh config [aerospace|ghostty|wezterm|sketchybar|menu]" >&2; exit 2 ;;
+      *) echo "usage: update.sh config [aerospace|rift|ghostty|wezterm|sketchybar|menu]" >&2; exit 2 ;;
     esac
     echo "reinstalled $name" ;;
   *) echo "usage: update.sh [status|omarchy|config <name>]" >&2; exit 2 ;;

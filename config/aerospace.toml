@@ -5,7 +5,13 @@
 after-startup-command = [
 'exec-and-forget sketchybar',
 # No arguments: borders runs ~/.config/borders/bordersrc, which theme.py writes.
-'exec-and-forget borders'
+'exec-and-forget borders',
+'exec-and-forget /usr/bin/python3 __HOME__/.local/bin/aerospace-master.py',
+# Moves windows back to their workspaces when the ultrawide returns (lock drops it).
+'exec-and-forget /usr/bin/python3 __HOME__/.local/bin/aerospace-restore.py',
+# AeroSpace is what starts at login. If Rift was in use last, hand over to it;
+# if Rift cannot start, AeroSpace simply stays.
+'exec-and-forget __HOME__/.local/bin/wm-switch resume'
 ]
 
 # Notify Sketchybar about workspace change
@@ -36,6 +42,10 @@ automatically-unhide-macos-hidden-apps = true
     if.app-id = 'dev.omarchy-mac.picker'
     run = 'layout floating'
 
+[[on-window-detected]]
+    if.app-id = 'com.elgato.WaveLink3'
+    run = 'layout floating'
+
 [key-mapping]
     preset = 'qwerty'
 
@@ -44,7 +54,8 @@ automatically-unhide-macos-hidden-apps = true
     inner.vertical =   12
     outer.left =       12
     outer.bottom =     12
-    outer.top =        24
+    # The notched built-in display already reserves the bar height; externals do not.
+    outer.top =        [{ monitor."built-in" = __BUILTIN_TOP__ }, 62]
     outer.right =      12
 
 [mode.main.binding]
@@ -66,6 +77,7 @@ automatically-unhide-macos-hidden-apps = true
     alt-f = 'macos-native-fullscreen'           # SUPER + F  full screen
     alt-t = 'layout floating tiling'            # SUPER + T  toggle float/tile
     alt-j = 'layout tiles horizontal vertical'  # SUPER + J  toggle split
+    alt-m = 'exec-and-forget /usr/bin/python3 __HOME__/.local/bin/aerospace-master.py promote'  # swap with master
     alt-l = 'exec-and-forget __HOME__/.config/sketchybar/plugins-omarchy/layout_toggle.sh'  # SUPER + L  dwindle <-> scrolling
 
     # Workspaces — Omarchy SUPER + 1..0
@@ -174,3 +186,5 @@ automatically-unhide-macos-hidden-apps = true
     down = 'volume down'
     up = 'volume up'
     shift-down = ['volume set 0', 'mode main']
+
+#@workspace-monitors@

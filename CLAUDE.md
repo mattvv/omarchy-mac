@@ -1,3 +1,9 @@
+# omarchy-mac
+
+**Upgrading a Mac that already has an older version? Use the `upgrade-omarchy-mac` skill**
+(`.claude/skills/upgrade-omarchy-mac/SKILL.md`), not the fresh-install steps below: it finds
+the user's own edits before anything is overwritten.
+
 # Setting this up on a fresh Mac
 
 Instructions for Claude. The human cannot grant macOS permissions from a script — you must
@@ -23,7 +29,8 @@ Solitude wallpapers, frees `Cmd+Space`, and starts the services. Re-running is s
 These cannot be automated — TCC prompts do not appear from background processes:
 
 1. **Accessibility** for **AeroSpace** — without it, AeroSpace runs but its CLI blocks
-   and no window management works.
+   and no window management works. Then **Rift**: run `~/.local/bin/wm-switch rift` and have
+   them enable it when macOS asks.
 2. **Accessibility** for **Ghostty** — needed for its global `⌥Return` hotkey.
 3. **Raycast hotkey** — Raycast stores it internally; there is no writable pref. The human
    sets it in Raycast → Settings → General.
@@ -32,6 +39,8 @@ Open the pane for them:
 `open "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"`
 
 ## 3. Verify
+
+Start with `./script/verify.sh`; the commands below dig into single pieces.
 
 ```sh
 aerospace list-modes </dev/null          # expect: main, resize, service
@@ -70,9 +79,32 @@ block on a non-TTY stdin and look like a hang — this wastes a lot of time othe
 - **AI panel** — needs Claude Code logged in; Codex needs the `codex` CLI (check mise:
   `mise which codex`, it is often not on a non-login shell's PATH).
 
+## Window managers
+
+Rift is the daily window manager; AeroSpace is what starts at login and the fallback.
+`wm-switch rift|aerospace` changes over and remembers the choice in
+`~/.local/state/omarchy-mac/wm`; AeroSpace runs `wm-switch resume` at startup to hand over.
+Bar scripts ask whichever is running. Anything that differs per Mac (monitor names, panel
+UUID, notch) lives in `~/.config/omarchy-mac/machine.env`; `bin/render_config.py` fills the
+`#@...@` lines of both configs from it. Never commit a display UUID or monitor name.
+
 ## Traps
 
 Each of these cost real time to diagnose. Don't repeat them.
+
+- **`pgrep` on macOS hides its own ancestors.** Every Rift keybinding is a child of Rift, so
+  `pgrep -x rift` inside one can say Rift is not running. Use `pgrep -ax`.
+- **Rift answers `rift-cli query` before it has Accessibility**, and `default_disable`
+  defaults to *true*, so it can look healthy and manage nothing. The only honest check is
+  `is_active_space` in `rift-cli query displays`.
+- **Square borders need square windows.** `NSConvolutionOverride1` reaches an app only when
+  it is relaunched. riftborders' `style=round` means "follow the window", which is right for
+  both; forcing `square` leaves gaps round every app that has not been reopened.
+- **UniFi Endpoint closes its panel on any mouse-down**, including the click on our icon, so
+  a click handler always finds it closed. `unifi.sh` records the state on hover instead.
+- **The lid colour comes from `AppleClamshellCausesSleep`, not our switch.** Other apps hold
+  the lid awake too (Orca runs `caffeinate -s`). `-s` is honoured on AC power only; do not
+  swap it for `pmset disablesleep`, which would also apply on battery.
 
 - **`aerospace` appearing to hang** is almost always stdin, not a broken config or missing
   permission. Redirect `</dev/null` before concluding anything else.

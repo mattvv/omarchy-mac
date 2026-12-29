@@ -426,8 +426,9 @@ def reload_terminals():
 
     WezTerm watches its main config file but not files pulled in with dofile,
     so touch the main file to trigger its watcher. Ghostty has no reload CLI --
-    `+new-window` is Linux-only -- but it binds reload_config to super+shift+,
-    so drive that if it is running.
+    `+new-window` is Linux-only -- so click its "Reload Configuration" menu
+    item, which reloads every window without bringing Ghostty forward (a
+    keystroke would need it frontmost and drag AeroSpace to its workspace).
     """
     wz = Path.home() / ".wezterm.lua"
     if wz.exists():
@@ -440,12 +441,10 @@ def reload_terminals():
     # something else is focused either does nothing or -- worse -- brings
     # Ghostty forward and takes AeroSpace to its workspace. Only reload the
     # terminal you are actually looking at; the rest catch up when they restart.
-    front = osa('tell application "System Events" to get name of first '
-                'application process whose frontmost is true')
-    if front.stdout.decode(errors="replace").strip().lower() != "ghostty":
-        return
-    osa('tell application "System Events" to tell process "Ghostty" '
-        'to keystroke "," using {command down, shift down}')
+    osa(
+        'tell application "System Events" to tell process "Ghostty" to click '
+        'menu item "Reload Configuration" of menu 1 of menu bar item 2 of menu bar 1'
+    )
 
 
 def apply(name):
@@ -459,11 +458,19 @@ def apply(name):
     wallpaper(name)
 
     pkill, borders_bin = tool("pkill"), tool("borders")
-    if pkill and borders_bin:
+    pgrep, wm_switch = tool("pgrep"), HOME / ".local/bin/wm-switch"
+    if pgrep and subprocess.run([pgrep, "-ax", "rift"], capture_output=True).returncode == 0:
+        subprocess.Popen(
+            [str(wm_switch), "borders"],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+        )
+    elif pkill and borders_bin:
         subprocess.run([pkill, "-x", "borders"], capture_output=True)
-    # start_new_session: this often runs from a sketchybar click_script, and
-    # the pkill below kills that script's parent. Without a new session the
-    # replacement processes get torn down with it.
+        # start_new_session: this often runs from a sketchybar click_script, and
+        # the pkill below kills that script's parent. Without a new session the
+        # replacement processes get torn down with it.
         subprocess.Popen([borders_bin, *borders_args(c)],
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                          start_new_session=True)

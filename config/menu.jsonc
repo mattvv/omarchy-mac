@@ -112,6 +112,8 @@
   "update.config":   {"icon":"", "label":"Reinstall config"},
   "update.config.aerospace":  {"icon":"", "label":"AeroSpace",
                        "action":"$OMARCHY_BIN/update.sh config aerospace"},
+  "update.config.rift":       {"icon":"󰕰", "label":"Rift",
+                       "action":"$OMARCHY_BIN/update.sh config rift"},
   "update.config.ghostty":    {"icon":"", "label":"Ghostty",
                        "action":"$OMARCHY_BIN/update.sh config ghostty"},
   "update.config.wezterm":    {"icon":"", "label":"WezTerm",
